@@ -1,0 +1,14 @@
+{
+  "light": {
+    "navigationBarBackgroundColor": "#174D32",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F5F7F3",
+    "backgroundTextStyle": "dark"
+  },
+  "dark": {
+    "navigationBarBackgroundColor": "#0F2D20",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0D1510",
+    "backgroundTextStyle": "light"
+  }
+}

@@ -1,0 +1,27 @@
+<view class="page theme-{{theme}}">
+  <view class="page-head">
+    <view class="nav-title">创建房间</view>
+    <view class="page-intro">设好名称和昵称，就可以把房码分享给同桌的人。</view>
+  </view>
+  <view class="card stack">
+    <view class="field-group">
+      <view class="field-label">房间名称</view>
+      <input class="input" value="{{roomName}}" data-key="roomName" bindinput="onInput" focus-class="input-focus" placeholder-class="input-placeholder" placeholder="例如：今晚牌局" aria-label="房间名称" />
+    </view>
+    <view class="field-group">
+      <view class="field-label">我的牌桌昵称</view>
+      <input class="input" value="{{nickname}}" data-key="nickname" bindinput="onInput" focus-class="input-focus" placeholder-class="input-placeholder" placeholder="输入你的昵称" aria-label="我的牌桌昵称" />
+      <view class="field-helper">昵称只用于这桌账目，会保存在本机。</view>
+    </view>
+  </view>
+
+  <view class="card stack rule-card">
+    <view class="rule-title">不用选玩法</view>
+    <view class="subtle">麻将、扑克、桌游都按“我付给谁”记。桌上筹码仅在需要公共底池时使用。</view>
+    <view class="rule-line">金额按人民币记录，结算时自动压缩为最少转账。</view>
+  </view>
+
+  <view class="fixed-bar">
+    <view class="primary-btn" bindtap="createRoom" hover-class="tap" role="button">创建房间</view>
+  </view>
+</view>

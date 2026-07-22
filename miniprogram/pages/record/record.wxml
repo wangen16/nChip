@@ -1,0 +1,48 @@
+<view class="page theme-{{theme}}" wx:if="{{room}}">
+  <view class="page-head">
+    <view class="nav-title">{{mode === 'collect' ? '从桌上收取' : '记一笔'}}</view>
+    <view class="page-intro">{{mode === 'collect' ? '收款人固定为我，金额不能超过桌上余额。' : '付款人固定为我，只需选择收款对象。'}}</view>
+  </view>
+
+  <view wx:if="{{mode === 'pay'}}" class="card">
+    <view class="seg">
+      <view class="seg-item {{mode === 'pay' ? 'active' : ''}}" data-mode="pay" bindtap="setMode" hover-class="tap" role="button">我付给</view>
+      <view class="seg-item" data-mode="collect" bindtap="setMode" hover-class="tap" role="button">从桌上收取</view>
+    </view>
+    <view class="field-group">
+      <view class="field-label">付给谁</view>
+      <view class="target-list">
+        <view wx:for="{{members}}" wx:key="id" class="target-chip {{toMemberId === item.id && !targetTable ? 'selected' : ''}}" bindtap="chooseTarget" data-id="{{item.id}}" hover-class="tap" role="button">{{item.nickname}}</view>
+        <view class="target-chip {{targetTable ? 'selected' : ''}}" bindtap="chooseTarget" hover-class="tap" role="button">放到桌上</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{mode === 'collect'}}" class="card stack">
+    <view class="seg">
+      <view class="seg-item" data-mode="pay" bindtap="setMode" hover-class="tap" role="button">我付给</view>
+      <view class="seg-item active" data-mode="collect" bindtap="setMode" hover-class="tap" role="button">从桌上收取</view>
+    </view>
+    <view class="table-value">桌上 ¥{{tableBalanceText}}</view>
+    <view class="subtle">收款人固定为我，金额不能超过桌上余额。</view>
+    <view class="ghost-btn" bindtap="collectAll" hover-class="tap" role="button">填入全部余额</view>
+  </view>
+
+  <view class="card stack">
+    <view class="field-group">
+      <view class="field-label">金额（元）</view>
+      <view class="money-field">
+        <view class="money-prefix">¥</view>
+        <input class="money-input" type="digit" placeholder="0.00" placeholder-class="input-placeholder" value="{{amount}}" data-key="amount" bindinput="setField" focus-class="input-focus" aria-label="金额，单位元" />
+      </view>
+      <view class="quick-amounts">
+        <view wx:for="{{quickAmounts}}" wx:key="*this" class="quick-amount {{amount === item ? 'selected' : ''}}" bindtap="useAmount" data-amount="{{item}}" hover-class="tap" role="button">¥{{item}}</view>
+      </view>
+    </view>
+    <view class="field-group">
+      <view class="field-label">备注（可选）</view>
+      <input class="input" placeholder="例如：第 6 局" placeholder-class="input-placeholder" value="{{remark}}" data-key="remark" bindinput="setField" focus-class="input-focus" aria-label="备注，可选" />
+    </view>
+  </view>
+  <view class="fixed-bar"><view class="primary-btn" bindtap="saveRecord" hover-class="tap" role="button">确认记账</view></view>
+</view>

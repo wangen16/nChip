@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/create-room/create-room",
+    "pages/join-room/join-room",
+    "pages/room/room",
+    "pages/record/record",
+    "pages/ledger/ledger",
+    "pages/settlement/settlement"
+  ],
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "window": {
+    "navigationBarBackgroundColor": "@navigationBarBackgroundColor",
+    "navigationBarTextStyle": "@navigationBarTextStyle",
+    "navigationBarTitleText": "nChip",
+    "backgroundColor": "@backgroundColor",
+    "backgroundTextStyle": "@backgroundTextStyle"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

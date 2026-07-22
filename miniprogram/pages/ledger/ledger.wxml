@@ -1,0 +1,23 @@
+<view class="page theme-{{theme}}" wx:if="{{room}}">
+  <view class="page-head">
+    <view class="nav-title">全部流水</view>
+    <view class="page-intro">每笔都可追溯，只有自己创建的记录可以修正。</view>
+  </view>
+  <view wx:if="{{items.length === 0}}" class="card empty-state">
+    <view class="empty-title">还没有流水</view>
+    <view>记账后会按时间显示在这里。</view>
+  </view>
+  <view class="card" wx:else>
+    <view wx:for="{{items}}" wx:key="id" class="list-item">
+      <view class="row">
+        <view>
+          <view class="list-title">{{item.title}}</view>
+          <view class="subtle">{{item.remark || '无备注'}} · {{item.statusText}}</view>
+        </view>
+        <view class="amount sm">¥{{item.amountText}}</view>
+      </view>
+      <view wx:if="{{item.canCorrect && room.status === 'active'}}" class="inline-action" bindtap="correct" data-id="{{item.id}}" hover-class="tap" role="button">修正这一笔</view>
+    </view>
+  </view>
+  <view class="fixed-bar" wx:if="{{canUndo && room.status === 'active'}}"><view class="danger-btn" bindtap="undoRecent" hover-class="tap" role="button">撤销最近一笔</view></view>
+</view>

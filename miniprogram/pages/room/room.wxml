@@ -1,0 +1,72 @@
+<view class="page theme-{{theme}}" wx:if="{{room}}">
+  <view class="room-banner">
+    <view class="row">
+      <view>
+        <view class="brand-kicker">{{room.status === 'active' ? '正在记账' : room.status === 'closed' ? '结算已完成' : '房间已过期'}}</view>
+        <view class="nav-title">{{room.name}}</view>
+        <view class="room-code" bindtap="copyCode" hover-class="tap" role="button">房码 {{room.roomCode}} · 点按复制</view>
+      </view>
+      <button class="share-button" open-type="share" hover-class="button-hover">分享</button>
+    </view>
+    <view class="room-banner-actions">
+      <view class="banner-action" bindtap="goLedger" hover-class="tap" role="button">全部流水</view>
+      <view class="banner-action" bindtap="goSettlement" hover-class="tap" role="button">去结算</view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view>
+      <view class="section-title">当前净输赢</view>
+      <view class="subtle section-note">只显示已生效的流水</view>
+    </view>
+    <view class="badge {{room.status === 'active' ? 'green' : ''}}">{{room.status === 'active' ? '进行中' : '只读'}}</view>
+  </view>
+  <view class="card members-card">
+    <view wx:for="{{members}}" wx:key="id" class="member-line">
+      <view class="member-meta">
+        <view class="avatar">{{item.avatarText}}</view>
+        <view>
+          <view class="member-name">{{item.nickname}}</view>
+          <view class="subtle">{{item.id === room.ownerMemberId ? '创建者' : '成员'}}</view>
+        </view>
+      </view>
+      <view class="amount sm {{item.isWin ? 'win' : 'lose'}}">{{item.isWin ? '+' : ''}}¥{{item.netText}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{settlement.tableBalanceCents > 0}}" class="table-card">
+    <view class="table-copy">
+      <view class="brand-kicker">公共筹码池</view>
+      <view class="table-value">桌上 ¥{{tableBalanceText}}</view>
+      <view class="subtle">有人已放到桌上，获胜者可自行收取。</view>
+    </view>
+    <view wx:if="{{room.status === 'active'}}" class="table-collect" bindtap="goCollect" hover-class="tap" role="button">我来收取</view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <view class="card-title">最近流水</view>
+      <view class="subtle" bindtap="goLedger" hover-class="tap" role="button">查看全部</view>
+    </view>
+    <view wx:if="{{recent.length === 0}}" class="empty-state">
+      <view class="empty-title">还没有流水</view>
+      <view>第一笔只需要选择收款对象和金额。</view>
+    </view>
+    <view wx:for="{{recent}}" wx:key="id" class="list-item row {{item.isVoided ? 'muted-row' : ''}}">
+      <view>
+        <view class="list-title">{{item.title}}</view>
+        <view class="subtle">{{item.remark || (item.isVoided ? '已撤销' : '已记入账本')}}</view>
+      </view>
+      <view class="amount sm">¥{{item.amountText}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{canUndo && room.status === 'active'}}" class="undo-bar" bindtap="undoRecent" hover-class="tap" role="button">刚刚记错了？撤销最近一笔</view>
+
+  <view class="fixed-bar" wx:if="{{room.status === 'active'}}">
+    <view class="primary-btn" bindtap="goRecord" hover-class="tap" role="button">记一笔</view>
+  </view>
+  <view class="fixed-bar" wx:else>
+    <view class="ghost-btn" bindtap="goSettlement" hover-class="tap" role="button">查看结算结果</view>
+  </view>
+</view>

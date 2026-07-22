@@ -1,0 +1,24 @@
+<view class="page theme-{{theme}}">
+  <view class="page-head">
+    <view class="nav-title">加入房间</view>
+    <view class="page-intro">输入朋友分享的房码，或直接扫描房间二维码。</view>
+  </view>
+  <view class="card stack">
+    <view class="field-group">
+      <view class="field-label">房码</view>
+      <input class="input" type="number" maxlength="8" value="{{roomCode}}" data-key="roomCode" bindinput="onInput" focus-class="input-focus" placeholder-class="input-placeholder" placeholder="输入 8 位房码" aria-label="房码" />
+    </view>
+    <view class="ghost-btn" bindtap="scanCode" hover-class="tap" role="button">扫描二维码</view>
+    <view class="field-group">
+      <view class="field-label">我的昵称</view>
+      <input class="input" placeholder="例如：阿澈" placeholder-class="input-placeholder" value="{{nickname}}" data-key="nickname" bindinput="onInput" focus-class="input-focus" aria-label="我的昵称" />
+    </view>
+    <view class="profile-row">
+      <view class="avatar">{{avatarText}}</view>
+      <view class="subtle">昵称会保存在本机，下次开桌可直接使用。</view>
+    </view>
+  </view>
+  <view class="fixed-bar">
+    <view class="primary-btn" bindtap="joinRoom" hover-class="tap" role="button">进入房间</view>
+  </view>
+</view>
