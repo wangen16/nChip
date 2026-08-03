@@ -4,6 +4,7 @@
   "miniprogramRoot": "./",
   "setting": {
     "urlCheck": false,
+    "nodeModules": true,
     "es6": true,
     "enhance": true,
     "postcss": true,

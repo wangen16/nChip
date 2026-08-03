@@ -1,1 +1,205 @@
-/* pages/room/room.wxss */
+.room-loading {
+  padding-bottom: 40rpx;
+}
+
+.room-banner-loading {
+  min-height: 230rpx;
+  box-sizing: border-box;
+}
+
+.loading-kicker {
+  color: var(--color-primary);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.loading-room-name {
+  margin-top: 12rpx;
+  color: var(--color-ink);
+  font-size: 42rpx;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.loading-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12rpx;
+  margin-top: 28rpx;
+}
+
+.loading-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 38rpx 4rpx 0;
+}
+
+.loading-members {
+  margin-top: 18rpx;
+  padding-top: 8rpx;
+  padding-bottom: 8rpx;
+}
+
+.loading-member {
+  min-height: 104rpx;
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  box-sizing: border-box;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--color-line);
+}
+
+.loading-member:last-child {
+  border-bottom: 0;
+}
+
+.loading-member-copy {
+  flex: 1;
+}
+
+.skeleton-line,
+.skeleton-block,
+.skeleton-avatar,
+.skeleton-pill {
+  overflow: hidden;
+  background: var(--color-surface-soft);
+}
+
+.skeleton-line,
+.skeleton-block,
+.skeleton-pill {
+  position: relative;
+}
+
+.skeleton-line::after,
+.skeleton-block::after,
+.skeleton-avatar::after,
+.skeleton-pill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  animation: room-skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+.skeleton-title {
+  width: 250rpx;
+  height: 46rpx;
+  margin-top: 14rpx;
+  border-radius: 10rpx;
+}
+
+.skeleton-code {
+  width: 190rpx;
+  height: 24rpx;
+  margin-top: 18rpx;
+  border-radius: 8rpx;
+}
+
+.skeleton-block {
+  height: 72rpx;
+  border: 1rpx solid var(--color-line);
+  border-radius: 15rpx;
+}
+
+.skeleton-section-title {
+  width: 190rpx;
+  height: 32rpx;
+  border-radius: 8rpx;
+}
+
+.skeleton-section-note {
+  width: 150rpx;
+  height: 22rpx;
+  margin-top: 10rpx;
+  border-radius: 7rpx;
+}
+
+.skeleton-pill {
+  width: 72rpx;
+  height: 42rpx;
+  border-radius: 10rpx;
+}
+
+.skeleton-avatar {
+  position: relative;
+  width: 72rpx;
+  height: 72rpx;
+  flex: 0 0 72rpx;
+  border-radius: 50%;
+}
+
+.skeleton-name {
+  width: 150rpx;
+  height: 26rpx;
+  border-radius: 7rpx;
+}
+
+.skeleton-role {
+  width: 82rpx;
+  height: 20rpx;
+  margin-top: 10rpx;
+  border-radius: 6rpx;
+}
+
+.skeleton-amount {
+  width: 112rpx;
+  height: 30rpx;
+  border-radius: 8rpx;
+}
+
+.room-load-state {
+  margin-top: 12rpx;
+  padding: 96rpx 40rpx;
+  border: 1rpx solid var(--color-line);
+  border-radius: 20rpx;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.load-state-icon {
+  margin-bottom: 20rpx;
+  color: var(--color-primary);
+}
+
+.load-retry {
+  margin-top: 30rpx;
+}
+
+.load-feedback-link {
+  min-height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10rpx;
+  color: var(--color-primary);
+  font-size: 24rpx;
+  font-weight: 650;
+}
+
+.theme-dark .skeleton-line::after,
+.theme-dark .skeleton-block::after,
+.theme-dark .skeleton-avatar::after,
+.theme-dark .skeleton-pill::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+}
+
+@keyframes room-skeleton-shimmer {
+  to {
+    left: 115%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line::after,
+  .skeleton-block::after,
+  .skeleton-avatar::after,
+  .skeleton-pill::after {
+    animation: none;
+  }
+}

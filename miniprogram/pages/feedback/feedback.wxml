@@ -1,0 +1,94 @@
+<view class="page page-feedback theme-{{theme}}">
+  <custom-nav title="问题反馈" show-back="{{true}}" theme="{{theme}}" theme-mode="{{themeMode}}" />
+  <view class="page-head">
+    <view class="page-intro">告诉我们哪里不好用。页面和版本信息会自动附上，不需要填写联系方式。</view>
+  </view>
+
+  <view class="card stack feedback-form {{submitting ? 'submitting-form' : ''}}">
+    <view class="field-group">
+      <view class="field-label">问题类型</view>
+      <view class="feedback-categories" role="radiogroup" aria-label="问题类型">
+        <view
+          wx:for="{{categories}}"
+          wx:key="value"
+          class="feedback-category {{category === item.value ? 'selected' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="chooseCategory"
+          hover-class="tap"
+          role="radio"
+          aria-checked="{{category === item.value}}"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="field-group">
+      <view class="field-label">问题描述（必填）</view>
+      <textarea
+        class="feedback-textarea {{contentError ? 'field-invalid' : ''}}"
+        value="{{content}}"
+        maxlength="500"
+        disabled="{{submitting}}"
+        placeholder="请描述发生了什么、你原本想完成什么操作"
+        placeholder-class="input-placeholder"
+        focus-class="input-focus"
+        bindinput="inputContent"
+        bindblur="validateContent"
+        aria-label="问题描述，至少 10 个字"
+      />
+      <view class="feedback-meta">
+        <view class="field-error" wx:if="{{contentError}}" role="alert">{{contentError}}</view>
+        <view class="field-helper" wx:else>至少 10 个字，描述越具体越容易定位。</view>
+        <view class="feedback-count">{{contentLength}} / 500</view>
+      </view>
+    </view>
+
+    <view class="field-group">
+      <view class="field-label">截图（可选）</view>
+      <view class="field-helper">最多 3 张，请避免包含不希望提交的个人信息。</view>
+      <view class="feedback-images">
+        <view
+          wx:for="{{images}}"
+          wx:key="path"
+          class="feedback-image-wrap"
+          data-index="{{index}}"
+          bindtap="previewImage"
+          hover-class="tap"
+          role="button"
+          aria-label="预览第 {{index + 1}} 张截图"
+        >
+          <image class="feedback-image" src="{{item.path}}" mode="aspectFill" />
+          <view
+            class="feedback-image-remove"
+            data-index="{{index}}"
+            catchtap="removeImage"
+            role="button"
+            aria-label="删除第 {{index + 1}} 张截图"
+          ><van-icon name="cross" size="24rpx" aria-hidden="true" /></view>
+        </view>
+        <view
+          wx:if="{{images.length < 3}}"
+          class="feedback-image-add"
+          bindtap="chooseImages"
+          hover-class="tap"
+          role="button"
+          aria-label="添加截图，最多三张"
+        >
+          <van-icon name="photograph" size="34rpx" aria-hidden="true" />
+          <text>添加截图</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="fixed-bar">
+    <view
+      class="primary-btn {{submitting ? 'disabled-btn' : ''}}"
+      bindtap="submit"
+      hover-class="tap"
+      role="button"
+      aria-disabled="{{submitting}}"
+    >
+      <view class="action-content"><van-icon name="passed" size="31rpx" aria-hidden="true" /><text>{{submitting ? '正在提交…' : '提交反馈'}}</text></view>
+    </view>
+  </view>
+</view>

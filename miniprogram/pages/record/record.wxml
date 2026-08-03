@@ -1,13 +1,13 @@
-<view class="page theme-{{theme}}" wx:if="{{room}}">
+<view class="page page-record theme-{{theme}}" wx:if="{{room}}">
+  <custom-nav title="{{mode === 'collect' ? '从桌上收取' : '记一笔'}}" show-back="{{true}}" theme="{{theme}}" theme-mode="{{themeMode}}" />
   <view class="page-head">
-    <view class="nav-title">{{mode === 'collect' ? '从桌上收取' : '记一笔'}}</view>
     <view class="page-intro">{{mode === 'collect' ? '收款人固定为我，金额不能超过桌上余额。' : '付款人固定为我，只需选择收款对象。'}}</view>
   </view>
 
-  <view wx:if="{{mode === 'pay'}}" class="card">
+  <view wx:if="{{mode === 'pay'}}" class="card mode-surface">
     <view class="seg">
-      <view class="seg-item {{mode === 'pay' ? 'active' : ''}}" data-mode="pay" bindtap="setMode" hover-class="tap" role="button">我付给</view>
-      <view class="seg-item" data-mode="collect" bindtap="setMode" hover-class="tap" role="button">从桌上收取</view>
+      <view class="seg-item {{mode === 'pay' ? 'active' : ''}}" data-mode="pay" bindtap="setMode" hover-class="tap" role="button"><view class="action-content"><van-icon name="peer-pay" size="27rpx" /><text>我付给</text></view></view>
+      <view class="seg-item" data-mode="collect" bindtap="setMode" hover-class="tap" role="button"><view class="action-content"><van-icon name="cash-back-record-o" size="27rpx" /><text>从桌上收取</text></view></view>
     </view>
     <view class="field-group">
       <view class="field-label">付给谁</view>
@@ -18,17 +18,17 @@
     </view>
   </view>
 
-  <view wx:if="{{mode === 'collect'}}" class="card stack">
+  <view wx:if="{{mode === 'collect'}}" class="card stack mode-surface">
     <view class="seg">
-      <view class="seg-item" data-mode="pay" bindtap="setMode" hover-class="tap" role="button">我付给</view>
-      <view class="seg-item active" data-mode="collect" bindtap="setMode" hover-class="tap" role="button">从桌上收取</view>
+      <view class="seg-item" data-mode="pay" bindtap="setMode" hover-class="tap" role="button"><view class="action-content"><van-icon name="peer-pay" size="27rpx" /><text>我付给</text></view></view>
+      <view class="seg-item active" data-mode="collect" bindtap="setMode" hover-class="tap" role="button"><view class="action-content"><van-icon name="cash-back-record-o" size="27rpx" /><text>从桌上收取</text></view></view>
     </view>
     <view class="table-value">桌上 ¥{{tableBalanceText}}</view>
     <view class="subtle">收款人固定为我，金额不能超过桌上余额。</view>
-    <view class="ghost-btn" bindtap="collectAll" hover-class="tap" role="button">填入全部余额</view>
+    <view class="ghost-btn" bindtap="collectAll" hover-class="tap" role="button"><view class="action-content"><van-icon name="aim" size="29rpx" /><text>填入全部余额</text></view></view>
   </view>
 
-  <view class="card stack">
+  <view class="card stack amount-surface">
     <view class="field-group">
       <view class="field-label">金额（元）</view>
       <view class="money-field">
@@ -44,5 +44,5 @@
       <input class="input" placeholder="例如：第 6 局" placeholder-class="input-placeholder" value="{{remark}}" data-key="remark" bindinput="setField" focus-class="input-focus" aria-label="备注，可选" />
     </view>
   </view>
-  <view class="fixed-bar"><view class="primary-btn" bindtap="saveRecord" hover-class="tap" role="button">确认记账</view></view>
+  <view class="fixed-bar"><view class="primary-btn {{submitting ? 'disabled-btn' : ''}}" bindtap="saveRecord" hover-class="tap" role="button" aria-disabled="{{submitting}}"><view class="action-content"><van-icon name="success" size="31rpx" /><text>{{submitting ? '正在记入…' : '确认记账'}}</text></view></view></view>
 </view>

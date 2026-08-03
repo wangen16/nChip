@@ -9,49 +9,61 @@ The automated design database initially misclassified the product as a waitlist 
 ## Design dials
 
 - Variance: 5/10. Balanced layouts with a clear hierarchy and limited asymmetry.
-- Motion: 3/10. Press feedback and short state transitions only.
-- Density: 6/10. Compact enough for frequent use, with 44 px minimum touch targets.
+- Motion: 4/10. Press feedback and short state transitions only, with reduced-motion support.
+- Density: 5/10. Efficient for frequent use without making forms or balances feel crowded.
 
 ## Visual direction
 
-- Style: calm mobile finance utility with subtle card-table character.
+- Style: a fresh digital scorekeeper: cool white planes, electric indigo actions, mint-positive feedback, and a two-chip brand mark.
 - Theme: system-aware dual theme with a user override for system, light, or dark. A single theme is applied to the whole screen at once.
-- Typography: system Chinese sans stack. Amounts use tabular numerals and strong weight.
-- Radius rule: 20rpx for surfaces, 16rpx for controls, full radius only for status badges.
-- Shadows: only the hero/banner and fixed action bar may carry a soft tinted shadow.
+- Typography: Avenir Next/PingFang carries titles and working copy; DIN Alternate/Avenir condensed carries amounts. Weight and scale create personality without introducing a decorative display face.
+- Radius rule: 20-24rpx for hero surfaces, 16rpx for controls, full radius only for avatars and the chip mark.
+- Shadows: hero, room identity, and active primary controls may carry a soft indigo-tinted shadow. Fixed bars use a hairline, not elevation.
+- Container rule: cards are reserved for forms, grouped lists, and room identity. Introductory copy and single-purpose feedback remain on the canvas.
 
 ## Semantic colors
 
 | Role | Value | Usage |
 | --- | --- | --- |
-| Canvas | `#F5F7F3` | App background |
-| Surface | `#FFFFFF` | Cards and fields |
-| Ink | `#172019` | Primary text |
-| Muted | `#667068` | Supporting text |
-| Line | `#DCE4DC` | Borders and dividers |
-| Primary | `#174D32` | Brand, selected state, secondary actions |
-| Accent | `#F2C94C` | The single primary CTA color |
-| Win | `#157347` | Positive balances only |
-| Lose | `#B4232C` | Negative balances and destructive meaning |
-| Warning | `#FFF4D6` / `#6B4D00` | Blocking settlement state |
+| Canvas | `#F6F7FB` | App background |
+| Surface | `#FFFFFF` | Grouped content |
+| Soft surface | `#F0F2F8` | Inputs and secondary controls |
+| Ink | `#171A24` | Primary text |
+| Muted | `#71778B` | Supporting text |
+| Line | `#E4E7F0` | Borders and dividers |
+| Primary | `#5B66F5` | Primary actions and selected state |
+| Accent | `#2FCF9A` | Second chip and positive feedback |
+| Active status | `#4D56CC` / `#EEF0FF` | Live room state only |
+| Idle status | `#686E80` / `#F0F2F8` | Closed, expired, and read-only room states |
+| Win | `#178267` | Positive balances only |
+| Lose | `#C54B60` | Negative balances and destructive meaning |
+| Warning | `#FFF6DD` / `#725613` | Blocking settlement state |
 
 ### Dark palette
 
 | Role | Value | Usage |
 | --- | --- | --- |
-| Canvas | `#0D1510` | App background |
-| Surface | `#151F18` | Cards and fields |
-| Ink | `#EDF4EE` | Primary text |
-| Muted | `#AEBBB1` | Supporting text |
-| Line | `#314036` | Borders and dividers |
-| Primary | `#3F9B69` | Selection and brand actions |
-| Accent | `#E7C24B` | Primary CTA |
-| Win | `#72D69A` | Positive balances |
-| Lose | `#FF9097` | Negative balances |
+| Canvas | `#0F1411` | App background |
+| Surface | `#181D1A` | Grouped content |
+| Raised surface | `#1D231F` | Hero and primary form groups |
+| Ink | `#EEF3EF` | Primary text |
+| Muted | `#AAB5AD` | Supporting text |
+| Line | `#303833` | Borders and dividers |
+| Primary | `#72BD8D` | Selection and brand actions |
+| Accent | `#DFBD49` | Primary CTA |
+| Active status | `#A4AAFF` / `#292E52` | Live room state only |
+| Idle status | `#A8ADBF` / `#232735` | Closed, expired, and read-only room states |
+| Win | `#70C9A8` | Positive balances |
+| Lose | `#F18494` | Negative balances |
 
 ## Interaction rules
 
-- The fixed bottom bar contains exactly one primary action.
+- The fixed bottom bar contains exactly one primary action. Primary actions are electric indigo; mint is reserved for positive meaning and the second brand chip.
+- Room lifecycle and money direction never share a semantic color: active rooms use an indigo dot label, while positive and negative amounts use the quieter financial green/red pair.
+- The overlapping indigo and mint chips appear only in the home thesis. They refer to the product name without turning the interface into a casino or game lobby.
+- Use Vant Weapp outline icons for recognizable actions such as scan, share, ledger, settlement, edit, undo, and theme switching. Do not add icons to values, labels, or every list row.
+- The app uses one custom navigation component across all pages. It reads the native menu capsule geometry, reserves the status-bar safe area, and keeps native back-stack behavior.
+- The appearance control is a capsule-adjacent circular button with a 44 px hit area. It cycles system, light, and dark modes using a consistent outline icon family.
 - All interactive targets are at least 88rpx tall or provide an equivalent hit area.
 - Adjacent actions use at least 12rpx spacing.
 - Amount entry uses a numeric keyboard, visible currency prefix, and four equal quick-amount buttons.
@@ -59,6 +71,7 @@ The automated design database initially misclassified the product as a waitlist 
 - Loading, empty, blocked, read-only, undo, and correction states remain visible and contextual.
 - Press feedback changes opacity or color without shifting layout.
 - Bottom actions include the device safe area.
+- Navigation uses z-index 20 and its appearance control uses z-index 21. Content remains on the base layer and fixed action bars remain at z-index 10.
 
 ## Page hierarchy
 

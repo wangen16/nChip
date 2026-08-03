@@ -1,22 +1,27 @@
-<view class="page theme-{{theme}}">
+<view class="page page-home theme-{{theme}}">
+  <custom-nav title="主页" theme="{{theme}}" theme-mode="{{themeMode}}" />
   <view class="hero-card">
-    <view class="brand-kicker">nChip / 临时结算</view>
+    <view class="hero-signature">
+      <view class="brand-mark"><view class="chip-dot chip-dot-a"></view><view class="chip-dot chip-dot-b"></view></view>
+      <view class="brand-kicker">随开随记 · 自动平账</view>
+    </view>
     <view class="hero-title">牌局结束，账也结束。</view>
     <view class="hero-copy">只记我付给谁，最后自动算最少转账。</view>
-    <view class="primary-btn hero-action" bindtap="quickCreate" hover-class="tap" role="button" aria-label="快速创建一桌">开一桌</view>
+    <view class="primary-btn hero-action" bindtap="quickCreate" hover-class="tap" role="button" aria-label="快速创建一桌"><view class="action-content"><van-icon name="add-o" size="32rpx" /><text>开一桌</text></view></view>
     <view class="hero-secondary-actions">
-      <view class="hero-link" bindtap="goCreate" hover-class="tap" role="button">自定义房间</view>
-      <view class="hero-link" bindtap="goJoin" hover-class="tap" role="button">输入房码加入</view>
+      <view class="hero-link" bindtap="goCreate" hover-class="tap" role="button"><view class="action-content"><van-icon name="edit" size="29rpx" /><text>自定义房间</text></view></view>
+      <view class="hero-link" bindtap="goJoin" hover-class="tap" role="button"><view class="action-content"><van-icon name="qr" size="29rpx" /><text>输入房码</text></view></view>
     </view>
-    <view class="hero-foot">当前昵称：{{nickname}}。无需注册，24 小时后自动过期。</view>
+    <view class="hero-foot">当前昵称：{{nickname}} · 3 小时无新记分自动结束</view>
   </view>
 
-  <view class="card recent-card">
+  <view class="card recent-card list-surface">
     <view class="card-head">
       <view class="card-title">最近房间</view>
       <view class="subtle">最多保留 10 个</view>
     </view>
-    <view wx:if="{{rooms.length === 0}}" class="empty-state">
+    <view wx:if="{{loading}}" class="empty-state">正在同步云端牌局…</view>
+    <view wx:elif="{{rooms.length === 0}}" class="empty-state">
       <view class="empty-title">还没有最近牌局</view>
       <view>创建或加入房间后，会显示在这里。</view>
     </view>
@@ -26,27 +31,16 @@
           <view class="list-title">{{item.name}}</view>
           <view class="subtle status-copy">房码 {{item.roomCode}} · {{item.recordCount}} 笔流水</view>
         </view>
-        <view class="badge {{item.status === 'active' ? 'green' : ''}}">{{item.status === 'active' ? '进行中' : item.status === 'closed' ? '已结束' : '已过期'}}</view>
+        <view class="badge {{item.status === 'active' ? 'active' : 'idle'}}">{{item.status === 'active' ? '进行中' : item.status === 'closed' ? '已结束' : '已过期'}}</view>
       </view>
       <view class="row status-copy">
         <view class="subtle">我的净额</view>
-        <view class="amount sm {{item.isWin ? 'win' : 'lose'}}">{{item.isWin ? '+' : ''}}¥{{item.netText}}</view>
+        <view class="recent-net"><view class="amount sm {{item.isWin ? 'win' : 'lose'}}">{{item.isWin ? '+' : ''}}¥{{item.netText}}</view><van-icon class="row-arrow" name="arrow" size="26rpx" /></view>
       </view>
     </view>
   </view>
 
-  <view class="card appearance-card">
-    <view class="card-head">
-      <view>
-        <view class="card-title">外观</view>
-        <view class="subtle status-copy">选择后立即生效，并保存在本机。</view>
-      </view>
-      <view class="badge">{{theme === 'dark' ? '深色' : '浅色'}}</view>
-    </view>
-    <view class="seg theme-picker">
-      <view class="seg-item {{themeMode === 'system' ? 'active' : ''}}" data-mode="system" bindtap="setThemeMode" hover-class="tap" role="button">跟随系统</view>
-      <view class="seg-item {{themeMode === 'light' ? 'active' : ''}}" data-mode="light" bindtap="setThemeMode" hover-class="tap" role="button">浅色</view>
-      <view class="seg-item {{themeMode === 'dark' ? 'active' : ''}}" data-mode="dark" bindtap="setThemeMode" hover-class="tap" role="button">深色</view>
-    </view>
+  <view class="home-support-link" bindtap="goFeedback" hover-class="tap" role="button" aria-label="问题反馈">
+    <view class="action-content"><van-icon name="comment-o" size="26rpx" aria-hidden="true" /><text>问题反馈</text></view>
   </view>
 </view>

@@ -1,13 +1,16 @@
-<view class="page theme-{{theme}}" wx:if="{{room}}">
+<view class="page page-ledger theme-{{theme}}" wx:if="{{room}}">
+  <custom-nav title="全部流水" show-back="{{true}}" theme="{{theme}}" theme-mode="{{themeMode}}" />
   <view class="page-head">
-    <view class="nav-title">全部流水</view>
     <view class="page-intro">每笔都可追溯，只有自己创建的记录可以修正。</view>
   </view>
-  <view wx:if="{{items.length === 0}}" class="card empty-state">
+  <view wx:if="{{loading && items.length === 0}}" class="card empty-state empty-surface">
+    <view>正在加载流水…</view>
+  </view>
+  <view wx:elif="{{items.length === 0}}" class="card empty-state empty-surface">
     <view class="empty-title">还没有流水</view>
     <view>记账后会按时间显示在这里。</view>
   </view>
-  <view class="card" wx:else>
+  <view class="card list-surface" wx:else>
     <view wx:for="{{items}}" wx:key="id" class="list-item">
       <view class="row">
         <view>
@@ -16,8 +19,12 @@
         </view>
         <view class="amount sm">¥{{item.amountText}}</view>
       </view>
-      <view wx:if="{{item.canCorrect && room.status === 'active'}}" class="inline-action" bindtap="correct" data-id="{{item.id}}" hover-class="tap" role="button">修正这一笔</view>
+      <view wx:if="{{item.canCorrect && room.status === 'active'}}" class="inline-action {{operating ? 'disabled-btn' : ''}}" bindtap="correct" data-id="{{item.id}}" hover-class="tap" role="button" aria-disabled="{{operating}}"><view class="action-content"><van-icon name="edit" size="25rpx" /><text>{{operating ? '正在处理…' : '修正这一笔'}}</text></view></view>
     </view>
+    <view wx:if="{{hasMore}}" class="inline-action" bindtap="loadMore" hover-class="tap" role="button">
+      <view class="action-content"><text>{{loadingMore ? '正在加载…' : '加载更多'}}</text></view>
+    </view>
+    <view wx:else class="subtle empty-state">已经到底了</view>
   </view>
-  <view class="fixed-bar" wx:if="{{canUndo && room.status === 'active'}}"><view class="danger-btn" bindtap="undoRecent" hover-class="tap" role="button">撤销最近一笔</view></view>
+  <view class="fixed-bar" wx:if="{{canUndo && room.status === 'active'}}"><view class="danger-btn {{operating ? 'disabled-btn' : ''}}" bindtap="undoRecent" hover-class="tap" role="button" aria-disabled="{{operating}}"><view class="action-content"><van-icon name="revoke" size="28rpx" /><text>{{operating ? '正在撤销…' : '撤销最近一笔'}}</text></view></view></view>
 </view>

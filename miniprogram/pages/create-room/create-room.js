@@ -4,28 +4,55 @@ const theme = require("../../utils/theme");
 Page({
   data: {
     roomName: "今晚牌局",
-    nickname: "我",
+    nickname: "",
+    avatarUrl: "",
+    avatarText: "玩",
+    avatarColor: "#2F6B4A",
+    submitting: false,
     ...theme.pageData()
   },
-  onLoad() {
-    this.setData({ nickname: store.profile().nickname });
+  async onLoad() {
+    const app = getApp();
+    if (app.globalData.bootstrapPromise) await app.globalData.bootstrapPromise;
+    const user = store.profile();
+    this.setData({
+      nickname: user.nickname || "",
+      avatarUrl: user.avatarUrl || "",
+      avatarText: user.avatarText,
+      avatarColor: user.avatarColor || "#2F6B4A"
+    });
   },
   onShow() {
     theme.applyToPage(this);
   },
   onInput(event) {
-    this.setData({ [event.currentTarget.dataset.key]: event.detail.value });
+    const key = event.currentTarget.dataset.key;
+    const value = event.detail.value;
+    this.setData({ [key]: value, ...(key === "nickname" ? { avatarText: store.firstCharacter(value) } : {}) });
   },
-  createRoom() {
-    const room = store.createRoom({
-      name: this.data.roomName,
-      nickname: this.data.nickname
-    });
-    wx.showModal({
-      title: "房间已创建",
-      content: "房码 " + room.roomCode + "，分享给同桌的人即可加入。",
-      showCancel: false,
-      success: () => wx.redirectTo({ url: "/pages/room/room?roomId=" + room.id })
-    });
+  onChooseAvatar(event) {
+    this.setData({ avatarUrl: event.detail.avatarUrl });
+  },
+  async createRoom() {
+    if (this.data.submitting) return;
+    if (!String(this.data.nickname || "").trim()) {
+      wx.showToast({ title: "请填写昵称", icon: "none" });
+      return;
+    }
+    this.setData({ submitting: true });
+    try {
+      await store.saveProfile({ nickname: this.data.nickname, avatarUrl: this.data.avatarUrl });
+      const result = await store.createRoom({ name: this.data.roomName });
+      wx.showModal({
+        title: "房间已创建",
+        content: "房码 " + result.room.roomCode + "，分享给同桌的人即可加入。",
+        showCancel: false,
+        success: () => wx.redirectTo({ url: "/pages/room/room?roomId=" + result.room.id })
+      });
+    } catch (error) {
+      wx.showToast({ title: error.message, icon: "none" });
+    } finally {
+      this.setData({ submitting: false });
+    }
   }
 });

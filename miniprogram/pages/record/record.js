@@ -13,25 +13,32 @@ Page({
     remark: "",
     quickAmounts: ["10", "20", "50", "100"],
     tableBalanceText: "0.00",
+    submitting: false,
     ...theme.pageData()
   },
-  onLoad(query) {
+  async onLoad(query) {
     this.setData({ roomId: query.roomId, mode: query.mode === "collect" ? "collect" : "pay" });
-    this.refresh();
+    await this.refresh();
   },
   onShow() {
     theme.applyToPage(this);
   },
-  refresh() {
-    const data = store.roomState(this.data.roomId);
-    if (!data) return;
-    const members = data.members.filter((member) => member.id !== data.currentMemberId).map((member) => ({ ...member, avatarText: member.nickname.slice(0, 1) }));
-    this.setData({
-      room: data.room,
-      members,
-      toMemberId: this.data.toMemberId || (members[0] && members[0].id) || "",
-      tableBalanceText: store.formatYuan(data.settlement.tableBalanceCents)
-    });
+  async refresh() {
+    try {
+      const data = await store.roomState(this.data.roomId);
+      const members = data.members.filter((member) => member.id !== data.currentMemberId).map((member) => ({
+        ...member,
+        avatarText: store.firstCharacter(member.nickname)
+      }));
+      this.setData({
+        room: data.room,
+        members,
+        toMemberId: this.data.toMemberId || (members[0] && members[0].id) || "",
+        tableBalanceText: store.formatYuan(data.settlement.tableBalanceCents)
+      });
+    } catch (error) {
+      wx.showToast({ title: error.message, icon: "none" });
+    }
   },
   setMode(event) {
     this.setData({ mode: event.currentTarget.dataset.mode });
@@ -49,15 +56,18 @@ Page({
   collectAll() {
     this.setData({ amount: this.data.tableBalanceText });
   },
-  saveRecord() {
+  async saveRecord() {
+    if (this.data.submitting) return;
+    this.setData({ submitting: true });
+    const requestId = (this.data.mode === "collect" ? "collect_" : "pay_") + Date.now() + "_" + Math.floor(Math.random() * 100000);
     try {
       if (this.data.mode === "collect") {
-        store.collectTable(this.data.roomId, { amount: this.data.amount, requestId: "collect_" + Date.now(), remark: this.data.remark });
+        await store.collectTable(this.data.roomId, { amount: this.data.amount, requestId, remark: this.data.remark });
       } else {
-        store.recordPayment(this.data.roomId, {
+        await store.recordPayment(this.data.roomId, {
           toMemberId: this.data.targetTable ? "" : this.data.toMemberId,
           amount: this.data.amount,
-          requestId: "pay_" + Date.now(),
+          requestId,
           remark: this.data.remark
         });
       }
@@ -65,6 +75,7 @@ Page({
       setTimeout(() => wx.navigateBack(), 400);
     } catch (error) {
       wx.showToast({ title: error.message, icon: "none" });
+      this.setData({ submitting: false });
     }
   }
 });

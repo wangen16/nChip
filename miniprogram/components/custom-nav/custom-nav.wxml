@@ -1,0 +1,24 @@
+<view class="custom-nav theme-{{theme}}" style="height: {{totalHeight}}px;">
+  <view class="nav-main" style="top: {{statusBarHeight}}px; height: {{navigationBarHeight}}px;">
+    <view wx:if="{{showBack}}" class="nav-back" bindtap="goBack" hover-class="nav-control-pressed" role="button" aria-label="返回上一页">
+      <van-icon name="arrow-left" size="36rpx" aria-hidden="true" />
+    </view>
+    <view class="nav-heading">{{title}}</view>
+  </view>
+
+  <view
+    class="theme-touch"
+    style="top: {{themeTop}}px; right: {{themeRight}}px; width: {{themeTouchSize}}px; height: {{themeTouchSize}}px;"
+    bindtap="cycleTheme"
+    hover-class="theme-touch-pressed"
+    role="button"
+    aria-label="{{themeLabel}}"
+  >
+    <view class="theme-orb" style="width: {{menuHeight}}px; height: {{menuHeight}}px;">
+      <van-icon wx:if="{{themeMode === 'light'}}" name="bulb-o" size="31rpx" aria-hidden="true" />
+      <van-icon wx:elif="{{themeMode === 'dark'}}" name="closed-eye" size="31rpx" aria-hidden="true" />
+      <van-icon wx:else name="setting-o" size="31rpx" aria-hidden="true" />
+    </view>
+  </view>
+</view>
+<view class="nav-spacer" style="height: {{totalHeight}}px;"></view>

@@ -1,14 +1,14 @@
-<view class="page theme-{{theme}}" wx:if="{{room}}">
+<view class="page page-settlement theme-{{theme}}" wx:if="{{room}}">
+  <custom-nav title="结算" show-back="{{true}}" theme="{{theme}}" theme-mode="{{themeMode}}" />
   <view class="page-head">
-    <view class="nav-title">结算</view>
     <view class="page-intro">{{room.status === 'active' ? '结束前请确认所有流水都已记入。' : '房间已结束，以下是最终结算。'}}</view>
   </view>
 
   <view wx:if="{{settlement.tableBalanceCents !== 0}}" class="warn">
-    暂时无法结束。桌上还有 ¥{{tableBalanceText}}，请由获胜者收取后再结算。
+    {{room.status === 'active' ? '暂时无法结束。' : '牌局已锁定，'}}桌上还有 ¥{{tableBalanceText}}{{room.status === 'active' ? '，请由获胜者收取后再结算。' : '，系统不会自动补造流水。'}}
   </view>
 
-  <view class="card">
+  <view class="card list-surface">
     <view class="card-head"><view class="card-title">最终净输赢</view><view class="subtle">{{settlement.activeTransferCount}} 笔有效流水</view></view>
     <view wx:for="{{members}}" wx:key="id" class="list-item row">
       <view class="list-title">{{item.nickname}}</view>
@@ -16,10 +16,10 @@
     </view>
   </view>
 
-  <view class="card">
+  <view class="card list-surface transfer-surface">
     <view class="card-head"><view class="card-title">最少转账</view><view class="badge gold">{{transfers.length}} 笔</view></view>
     <view wx:if="{{settlement.tableBalanceCents !== 0}}" class="empty-state">桌上筹码未收完，暂不能生成转账建议。</view>
-    <view wx:elif="{{transfers.length === 0}}" class="empty-state">
+    <view wx:elif="{{transfers.length === 0}}" class="empty-state settlement-empty">
       <view class="empty-title">已经平账</view>
       <view>所有人的净额都是零，不需要额外转账。</view>
     </view>
@@ -30,8 +30,8 @@
   </view>
 
   <view class="fixed-bar" wx:if="{{room.status === 'active' && isOwner}}">
-    <view wx:if="{{settlement.canClose}}" class="primary-btn" bindtap="closeRoom" hover-class="tap" role="button">结束房间并锁定账本</view>
-    <view wx:else class="primary-btn disabled-btn" aria-disabled="true">结束房间并锁定账本</view>
+    <view wx:if="{{settlement.canClose}}" class="primary-btn {{closing ? 'disabled-btn' : ''}}" bindtap="closeRoom" hover-class="tap" role="button" aria-disabled="{{closing}}"><view class="action-content"><van-icon name="lock" size="29rpx" /><text>{{closing ? '正在结束…' : '结束房间并锁定账本'}}</text></view></view>
+    <view wx:else class="primary-btn disabled-btn" aria-disabled="true"><view class="action-content"><van-icon name="lock" size="29rpx" /><text>结束房间并锁定账本</text></view></view>
   </view>
   <view class="fixed-bar" wx:elif="{{room.status === 'active'}}"><view class="ghost-btn">仅创建者可结束房间</view></view>
 </view>

@@ -1,16 +1,18 @@
-<view class="page theme-{{theme}}" wx:if="{{room}}">
+<view class="page page-room theme-{{theme}}">
+  <custom-nav title="房间" show-back="{{true}}" theme="{{theme}}" theme-mode="{{themeMode}}" />
+  <block wx:if="{{room && settlement}}">
   <view class="room-banner">
     <view class="row">
       <view>
-        <view class="brand-kicker">{{room.status === 'active' ? '正在记账' : room.status === 'closed' ? '结算已完成' : '房间已过期'}}</view>
+        <view class="brand-kicker">{{room.status === 'active' ? '正在记账' : room.status === 'closed' ? '结算已完成' : '长时间未记分，已自动结束'}}</view>
         <view class="nav-title">{{room.name}}</view>
-        <view class="room-code" bindtap="copyCode" hover-class="tap" role="button">房码 {{room.roomCode}} · 点按复制</view>
+        <view class="room-code" bindtap="copyCode" hover-class="tap" role="button"><view class="action-content"><text>房码 {{room.roomCode}}</text><van-icon name="description-o" size="25rpx" /></view></view>
       </view>
-      <button class="share-button" open-type="share" hover-class="button-hover">分享</button>
+      <button class="share-button" open-type="share" hover-class="button-hover"><view class="action-content"><van-icon name="share-o" size="27rpx" /><text>分享</text></view></button>
     </view>
     <view class="room-banner-actions">
-      <view class="banner-action" bindtap="goLedger" hover-class="tap" role="button">全部流水</view>
-      <view class="banner-action" bindtap="goSettlement" hover-class="tap" role="button">去结算</view>
+      <view class="banner-action" bindtap="goLedger" hover-class="tap" role="button"><view class="action-content"><van-icon name="records-o" size="28rpx" /><text>全部流水</text></view></view>
+      <view class="banner-action" bindtap="goSettlement" hover-class="tap" role="button"><view class="action-content"><van-icon name="balance-list-o" size="28rpx" /><text>去结算</text></view></view>
     </view>
   </view>
 
@@ -19,12 +21,13 @@
       <view class="section-title">当前净输赢</view>
       <view class="subtle section-note">只显示已生效的流水</view>
     </view>
-    <view class="badge {{room.status === 'active' ? 'green' : ''}}">{{room.status === 'active' ? '进行中' : '只读'}}</view>
+    <view class="badge {{room.status === 'active' ? 'active' : 'idle'}}">{{room.status === 'active' ? '进行中' : '只读'}}</view>
   </view>
-  <view class="card members-card">
+  <view class="card members-card list-surface">
     <view wx:for="{{members}}" wx:key="id" class="member-line">
       <view class="member-meta">
-        <view class="avatar">{{item.avatarText}}</view>
+        <image wx:if="{{item.avatarUrl}}" class="avatar avatar-image" src="{{item.avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar avatar-fallback" style="background: {{item.avatarColor}}">{{item.avatarText}}</view>
         <view>
           <view class="member-name">{{item.nickname}}</view>
           <view class="subtle">{{item.id === room.ownerMemberId ? '创建者' : '成员'}}</view>
@@ -40,13 +43,13 @@
       <view class="table-value">桌上 ¥{{tableBalanceText}}</view>
       <view class="subtle">有人已放到桌上，获胜者可自行收取。</view>
     </view>
-    <view wx:if="{{room.status === 'active'}}" class="table-collect" bindtap="goCollect" hover-class="tap" role="button">我来收取</view>
+    <view wx:if="{{room.status === 'active'}}" class="table-collect" bindtap="goCollect" hover-class="tap" role="button"><view class="action-content"><van-icon name="cash-back-record-o" size="27rpx" /><text>我来收取</text></view></view>
   </view>
 
-  <view class="card">
+  <view class="card recent-ledger list-surface">
     <view class="card-head">
       <view class="card-title">最近流水</view>
-      <view class="subtle" bindtap="goLedger" hover-class="tap" role="button">查看全部</view>
+      <view class="subtle text-link" bindtap="goLedger" hover-class="tap" role="button"><view class="action-content"><text>查看全部</text><van-icon name="arrow" size="24rpx" /></view></view>
     </view>
     <view wx:if="{{recent.length === 0}}" class="empty-state">
       <view class="empty-title">还没有流水</view>
@@ -61,12 +64,56 @@
     </view>
   </view>
 
-  <view wx:if="{{canUndo && room.status === 'active'}}" class="undo-bar" bindtap="undoRecent" hover-class="tap" role="button">刚刚记错了？撤销最近一笔</view>
+  <view wx:if="{{canUndo && room.status === 'active'}}" class="undo-bar" bindtap="undoRecent" hover-class="tap" role="button"><view class="action-content"><van-icon name="revoke" size="27rpx" /><text>刚刚记错了？撤销最近一笔</text></view></view>
 
   <view class="fixed-bar" wx:if="{{room.status === 'active'}}">
-    <view class="primary-btn" bindtap="goRecord" hover-class="tap" role="button">记一笔</view>
+    <view class="primary-btn" bindtap="goRecord" hover-class="tap" role="button"><view class="action-content"><van-icon name="edit" size="31rpx" /><text>记一笔</text></view></view>
   </view>
   <view class="fixed-bar" wx:else>
-    <view class="ghost-btn" bindtap="goSettlement" hover-class="tap" role="button">查看结算结果</view>
+    <view class="ghost-btn" bindtap="goSettlement" hover-class="tap" role="button"><view class="action-content"><van-icon name="balance-list-o" size="30rpx" /><text>查看结算结果</text></view></view>
+  </view>
+  </block>
+
+  <view wx:elif="{{loadError}}" class="room-load-state">
+    <view class="load-state-icon"><van-icon name="warning-o" size="42rpx" /></view>
+    <view class="empty-title">房间暂时没加载出来</view>
+    <view class="subtle">{{loadError}}</view>
+    <view class="ghost-btn load-retry" bindtap="retryLoad" hover-class="tap" role="button">
+      <view class="action-content"><van-icon name="replay" size="28rpx" /><text>重新加载</text></view>
+    </view>
+    <view class="load-feedback-link" bindtap="goErrorFeedback" hover-class="tap" role="button">
+      <view class="action-content"><van-icon name="comment-o" size="26rpx" /><text>反馈这个问题</text></view>
+    </view>
+  </view>
+
+  <view wx:else class="room-loading" aria-label="正在加载房间" aria-busy="true">
+    <view class="room-banner room-banner-loading">
+      <view class="loading-kicker">正在进入房间</view>
+      <view wx:if="{{roomPreview}}" class="loading-room-name">{{roomPreview.name}}</view>
+      <view wx:else class="skeleton-line skeleton-title"></view>
+      <view class="skeleton-line skeleton-code"></view>
+      <view class="loading-actions">
+        <view class="skeleton-block"></view>
+        <view class="skeleton-block"></view>
+      </view>
+    </view>
+
+    <view class="loading-section-head">
+      <view>
+        <view class="skeleton-line skeleton-section-title"></view>
+        <view class="skeleton-line skeleton-section-note"></view>
+      </view>
+      <view class="skeleton-pill"></view>
+    </view>
+    <view class="card loading-members">
+      <view wx:for="{{loadingRows}}" wx:key="*this" class="loading-member">
+        <view class="skeleton-avatar"></view>
+        <view class="loading-member-copy">
+          <view class="skeleton-line skeleton-name"></view>
+          <view class="skeleton-line skeleton-role"></view>
+        </view>
+        <view class="skeleton-line skeleton-amount"></view>
+      </view>
+    </view>
   </view>
 </view>

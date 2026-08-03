@@ -1,24 +1,29 @@
-<view class="page theme-{{theme}}">
+<view class="page page-form theme-{{theme}}">
+  <custom-nav title="加入房间" show-back="{{true}}" theme="{{theme}}" theme-mode="{{themeMode}}" />
   <view class="page-head">
-    <view class="nav-title">加入房间</view>
     <view class="page-intro">输入朋友分享的房码，或直接扫描房间二维码。</view>
   </view>
-  <view class="card stack">
+  <view class="card stack form-surface">
     <view class="field-group">
       <view class="field-label">房码</view>
-      <input class="input" type="number" maxlength="8" value="{{roomCode}}" data-key="roomCode" bindinput="onInput" focus-class="input-focus" placeholder-class="input-placeholder" placeholder="输入 8 位房码" aria-label="房码" />
+      <input class="input" type="number" maxlength="6" value="{{roomCode}}" data-key="roomCode" bindinput="onInput" focus-class="input-focus" placeholder-class="input-placeholder" placeholder="输入 6 位房码" aria-label="房码" />
     </view>
-    <view class="ghost-btn" bindtap="scanCode" hover-class="tap" role="button">扫描二维码</view>
+    <view class="ghost-btn" bindtap="scanCode" hover-class="tap" role="button"><view class="action-content"><van-icon name="scan" size="31rpx" /><text>扫描二维码</text></view></view>
+    <view class="profile-editor">
+      <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="选择微信头像">
+        <image wx:if="{{avatarUrl}}" class="avatar-image" src="{{avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar avatar-fallback" style="background: {{avatarColor}}">{{avatarText}}</view>
+        <view class="avatar-edit"><van-icon name="photograph" size="22rpx" /></view>
+      </button>
+      <view class="subtle">点击头像可使用微信头像</view>
+    </view>
     <view class="field-group">
       <view class="field-label">我的昵称</view>
-      <input class="input" placeholder="例如：阿澈" placeholder-class="input-placeholder" value="{{nickname}}" data-key="nickname" bindinput="onInput" focus-class="input-focus" aria-label="我的昵称" />
-    </view>
-    <view class="profile-row">
-      <view class="avatar">{{avatarText}}</view>
-      <view class="subtle">昵称会保存在本机，下次开桌可直接使用。</view>
+      <input class="input" type="nickname" maxlength="12" placeholder="输入或选择微信昵称" placeholder-class="input-placeholder" value="{{nickname}}" data-key="nickname" bindinput="onInput" focus-class="input-focus" aria-label="我的昵称" />
+      <view class="field-helper">昵称会保存到云端；同一牌局内不能重名。</view>
     </view>
   </view>
   <view class="fixed-bar">
-    <view class="primary-btn" bindtap="joinRoom" hover-class="tap" role="button">进入房间</view>
+    <view class="primary-btn {{submitting ? 'disabled-btn' : ''}}" bindtap="joinRoom" hover-class="tap" role="button"><view class="action-content"><van-icon name="sign" size="31rpx" /><text>{{submitting ? '正在加入…' : '进入房间'}}</text></view></view>
   </view>
 </view>

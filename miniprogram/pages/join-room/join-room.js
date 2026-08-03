@@ -2,36 +2,60 @@ const store = require("../../utils/store");
 const theme = require("../../utils/theme");
 
 Page({
-  data: { roomCode: "", nickname: "", avatarText: "N", ...theme.pageData() },
-  onLoad(query) {
-    const nickname = store.profile().nickname;
-    this.setData({ roomCode: query.roomCode || "", nickname, avatarText: nickname.slice(0, 1) });
+  data: {
+    roomCode: "",
+    nickname: "",
+    avatarUrl: "",
+    avatarText: "玩",
+    avatarColor: "#2F6B4A",
+    submitting: false,
+    ...theme.pageData()
+  },
+  async onLoad(query) {
+    const app = getApp();
+    if (app.globalData.bootstrapPromise) await app.globalData.bootstrapPromise;
+    const user = store.profile();
+    this.setData({
+      roomCode: query.roomCode || "",
+      nickname: user.nickname || "",
+      avatarUrl: user.avatarUrl || "",
+      avatarText: user.avatarText,
+      avatarColor: user.avatarColor || "#2F6B4A"
+    });
   },
   onShow() {
     theme.applyToPage(this);
   },
   onInput(event) {
+    const key = event.currentTarget.dataset.key;
     const value = event.detail.value;
-    this.setData({
-      [event.currentTarget.dataset.key]: value,
-      avatarText: event.currentTarget.dataset.key === "nickname" ? (value ? value.slice(0, 1) : "N") : this.data.avatarText
-    });
+    this.setData({ [key]: value, ...(key === "nickname" ? { avatarText: store.firstCharacter(value) } : {}) });
+  },
+  onChooseAvatar(event) {
+    this.setData({ avatarUrl: event.detail.avatarUrl });
   },
   scanCode() {
-    wx.scanCode({
-      success: (res) => this.setData({ roomCode: res.result })
-    });
+    wx.scanCode({ success: (result) => this.setData({ roomCode: result.result }) });
   },
-  joinRoom() {
-    if (!this.data.nickname) {
-      wx.showToast({ title: "请输入牌桌昵称", icon: "none" });
+  async joinRoom() {
+    if (this.data.submitting) return;
+    if (!String(this.data.nickname || "").trim()) {
+      wx.showToast({ title: "请填写昵称", icon: "none" });
       return;
     }
+    if (!String(this.data.roomCode || "").trim()) {
+      wx.showToast({ title: "请输入房码", icon: "none" });
+      return;
+    }
+    this.setData({ submitting: true });
     try {
-      const result = store.joinRoom(this.data.roomCode, this.data.nickname);
+      await store.saveProfile({ nickname: this.data.nickname, avatarUrl: this.data.avatarUrl });
+      const result = await store.joinRoom(this.data.roomCode);
       wx.redirectTo({ url: "/pages/room/room?roomId=" + result.room.id });
     } catch (error) {
       wx.showToast({ title: error.message, icon: "none" });
+    } finally {
+      this.setData({ submitting: false });
     }
   }
 });

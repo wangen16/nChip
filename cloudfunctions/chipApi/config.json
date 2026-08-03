@@ -1,0 +1,14 @@
+{
+  "triggers": [
+    {
+      "name": "expireInactiveRooms",
+      "type": "timer",
+      "config": "0 */5 * * * * *"
+    }
+  ],
+  "permissions": {
+    "openapi": [
+      "wxacode.get"
+    ]
+  }
+}

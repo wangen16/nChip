@@ -18,26 +18,6 @@ function resolveTheme(mode) {
   return mode === "system" ? readSystemTheme() : mode;
 }
 
-function syncNativeChrome() {
-  const dark = resolvedTheme === "dark";
-  if (wx.setNavigationBarColor) {
-    wx.setNavigationBarColor({
-      frontColor: "#ffffff",
-      backgroundColor: dark ? "#0F2D20" : "#174D32",
-      animation: { duration: 180, timingFunc: "easeOut" },
-      fail() {}
-    });
-  }
-  if (wx.setBackgroundColor) {
-    wx.setBackgroundColor({
-      backgroundColor: dark ? "#0D1510" : "#F5F7F3",
-      backgroundColorTop: dark ? "#0D1510" : "#F5F7F3",
-      backgroundColorBottom: dark ? "#0D1510" : "#F5F7F3",
-      fail() {}
-    });
-  }
-}
-
 function updateVisiblePages() {
   if (typeof getCurrentPages !== "function") return;
   getCurrentPages().forEach((page) => {
@@ -52,7 +32,6 @@ function sync() {
   const changed = nextTheme !== resolvedTheme;
   resolvedTheme = nextTheme;
   if (changed) updateVisiblePages();
-  syncNativeChrome();
   return state();
 }
 
@@ -67,7 +46,6 @@ function init() {
       if (themeMode === "system") sync();
     });
   }
-  syncNativeChrome();
   return state();
 }
 
@@ -77,7 +55,6 @@ function setMode(mode) {
   resolvedTheme = resolveTheme(themeMode);
   wx.setStorageSync(STORAGE_KEY, themeMode);
   updateVisiblePages();
-  syncNativeChrome();
   return state();
 }
 

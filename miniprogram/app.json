@@ -6,16 +6,22 @@
     "pages/room/room",
     "pages/record/record",
     "pages/ledger/ledger",
-    "pages/settlement/settlement"
+    "pages/settlement/settlement",
+    "pages/feedback/feedback"
   ],
   "darkmode": true,
   "themeLocation": "theme.json",
   "window": {
+    "navigationStyle": "custom",
     "navigationBarBackgroundColor": "@navigationBarBackgroundColor",
     "navigationBarTextStyle": "@navigationBarTextStyle",
     "navigationBarTitleText": "nChip",
     "backgroundColor": "@backgroundColor",
     "backgroundTextStyle": "@backgroundTextStyle"
+  },
+  "usingComponents": {
+    "custom-nav": "/components/custom-nav/custom-nav",
+    "van-icon": "/miniprogram_npm/@vant/weapp/icon/index"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"
