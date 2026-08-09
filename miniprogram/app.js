@@ -1,11 +1,16 @@
 const theme = require("./utils/theme");
 const store = require("./utils/store");
 const config = require("./config");
-
 App({
   onLaunch() {
     theme.init();
-    if (wx.cloud) wx.cloud.init({ traceUser: true });
+    if (wx.cloud) {
+      wx.cloud.init({
+        // one-or 云开发环境；所有 wx.cloud 调用均使用此环境。
+        env: config.cloudEnvId,
+        traceUser: true
+      });
+    }
     this.globalData.bootstrapPromise = this.bootstrap();
   },
   onShow() {

@@ -17,7 +17,8 @@ test("maps every database resource into the chip namespace", () => {
 test("keeps cloud storage below the chip application root", () => {
   assert.deepEqual(resources.STORAGE_PATHS, {
     avatars: "chip/avatars",
-    feedback: "chip/feedback"
+    feedback: "chip/feedback",
+    roomCodes: "chip/room-codes"
   });
 });
 

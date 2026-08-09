@@ -30,7 +30,7 @@
   </view>
 
   <view class="fixed-bar" wx:if="{{room.status === 'active' && isOwner}}">
-    <view wx:if="{{settlement.canClose}}" class="primary-btn {{closing ? 'disabled-btn' : ''}}" bindtap="closeRoom" hover-class="tap" role="button" aria-disabled="{{closing}}"><view class="action-content"><van-icon name="lock" size="29rpx" /><text>{{closing ? '正在结束…' : '结束房间并锁定账本'}}</text></view></view>
+    <view wx:if="{{settlement.canClose}}" class="primary-btn {{closing ? 'disabled-btn' : ''}}" bindtap="closeRoom" hover-class="tap" role="button" aria-disabled="{{closing}}"><view class="action-content"><van-icon name="lock" size="29rpx" /><text>{{closing ? '正在复核全部流水…' : '结束房间并锁定账本'}}</text></view></view>
     <view wx:else class="primary-btn disabled-btn" aria-disabled="true"><view class="action-content"><van-icon name="lock" size="29rpx" /><text>结束房间并锁定账本</text></view></view>
   </view>
   <view class="fixed-bar" wx:elif="{{room.status === 'active'}}"><view class="ghost-btn">仅创建者可结束房间</view></view>

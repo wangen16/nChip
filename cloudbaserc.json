@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "envId": "cloud1-d8gf6yfta93c39d89",
+  "functionRoot": "cloudfunctions",
+  "functions": [
+    {
+      "name": "chipApi",
+      "timeout": 20,
+      "runtime": "Nodejs16.13",
+      "handler": "index.main",
+      "installDependency": true,
+      "ignore": [
+        "node_modules",
+        "node_modules/**/*",
+        "test",
+        "test/**/*"
+      ]
+    }
+  ]
+}

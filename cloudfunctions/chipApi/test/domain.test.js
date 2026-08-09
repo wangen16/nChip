@@ -15,6 +15,8 @@ test("default avatar color is stable for the same openid", () => {
   assert.equal(policy.avatarColorFor("user-a"), policy.avatarColorFor("user-a"));
   assert.ok(policy.AVATAR_COLORS.includes(policy.avatarColorFor("user-a")));
   assert.equal(policy.firstCharacter("🀄玩家"), "🀄");
+  assert.equal(policy.avatarText("王小明"), "王小");
+  assert.equal(policy.avatarText("🀄玩家"), "🀄玩");
 });
 
 test("three hour inactivity uses the last score time", () => {
@@ -36,9 +38,9 @@ test("settlement keeps table balance and minimizes player transfers", () => {
   assert.equal(settlement.canClose, true);
 });
 
-test("incremental settlement snapshot matches a full rebuild for 1000 transfers", () => {
+test("incremental settlement snapshot matches a full rebuild for 2000 transfers", () => {
   const members = Array.from({ length: 8 }, (_, index) => ({ id: "member-" + index }));
-  const transfers = Array.from({ length: 1000 }, (_, index) => ({
+  const transfers = Array.from({ length: 2000 }, (_, index) => ({
     status: index % 17 === 0 ? "voided" : "active",
     fromAccount: "member:" + members[index % members.length].id,
     toAccount: index % 5 === 0 ? calc.TABLE_ACCOUNT : "member:" + members[(index + 3) % members.length].id,
@@ -61,7 +63,7 @@ test("incremental settlement snapshot matches a full rebuild for 1000 transfers"
   const settlement = calc.buildSettlementFromSnapshot(room, members);
   assert.deepEqual(settlement.playerNetCents, rebuilt.playerNetCents);
   assert.equal(settlement.tableBalanceCents, rebuilt.tableBalanceCents);
-  assert.equal(settlement.activeTransferCount, 941);
+  assert.equal(settlement.activeTransferCount, 1882);
 });
 
 test("reversing an active transfer restores an incremental snapshot", () => {
@@ -73,6 +75,11 @@ test("reversing an active transfer restores an incremental snapshot", () => {
   const applied = calc.applyTransferToBalances({}, 0, transfer, 1);
   const restored = calc.applyTransferToBalances(applied.playerNetCents, applied.tableBalanceCents, transfer, -1);
   assert.deepEqual(restored, { playerNetCents: { a: 0 }, tableBalanceCents: 0 });
+  assert.equal(calc.isBalanced(applied.playerNetCents, applied.tableBalanceCents), true);
+  assert.equal(calc.isBalanced({ a: -2500 }, 2499), false);
+  assert.equal(calc.isBalanced({ a: 2500 }, -2500), true);
+  assert.equal(calc.isValidLedgerState({ a: 2500 }, -2500), false);
+  assert.equal(calc.isValidLedgerState({ a: -2500 }, 2500), true);
 });
 
 test("four players can score a complete game from buy-in through settlement", () => {

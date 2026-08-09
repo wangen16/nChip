@@ -40,6 +40,19 @@ function applyTransferToBalances(playerNetCents, tableBalanceCents, transfer, di
   return { playerNetCents: nextPlayerNetCents, tableBalanceCents: nextTableBalanceCents };
 }
 
+function isBalanced(playerNetCents, tableBalanceCents) {
+  const values = Object.keys(playerNetCents || {}).map((memberId) => roundCents(playerNetCents[memberId]));
+  const tableValue = roundCents(tableBalanceCents);
+  if (!values.every(Number.isSafeInteger) || !Number.isSafeInteger(tableValue)) return false;
+  const playerTotal = values.reduce((total, value) => total + value, 0);
+  return Number.isSafeInteger(playerTotal) && playerTotal + tableValue === 0;
+}
+
+function isValidLedgerState(playerNetCents, tableBalanceCents) {
+  const tableValue = roundCents(tableBalanceCents);
+  return tableValue >= 0 && isBalanced(playerNetCents, tableValue);
+}
+
 function minimizedTransfers(playerNetCents) {
   const debtors = [];
   const creditors = [];
@@ -103,6 +116,8 @@ module.exports = {
   accountMemberId,
   calculateBalances,
   applyTransferToBalances,
+  isBalanced,
+  isValidLedgerState,
   minimizedTransfers,
   buildSettlement,
   buildSettlementFromSnapshot

@@ -12,8 +12,14 @@
     <view class="field-group">
       <view class="field-label">付给谁</view>
       <view class="target-list">
-        <view wx:for="{{members}}" wx:key="id" class="target-chip {{toMemberId === item.id && !targetTable ? 'selected' : ''}}" bindtap="chooseTarget" data-id="{{item.id}}" hover-class="tap" role="button">{{item.nickname}}</view>
-        <view class="target-chip {{targetTable ? 'selected' : ''}}" bindtap="chooseTarget" hover-class="tap" role="button">放到桌上</view>
+        <view wx:for="{{members}}" wx:key="id" class="target-chip target-person {{toMemberId === item.id && !targetTable ? 'selected' : ''}}" bindtap="chooseTarget" data-id="{{item.id}}" hover-class="tap" role="button" aria-label="付给 {{item.nickname}}">
+          <image wx:if="{{item.avatarUrl}}" class="target-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="target-avatar target-avatar-fallback" style="background: {{item.avatarBackground}}">{{item.avatarText}}</view>
+          <text class="target-name">{{item.nickname}}</text>
+        </view>
+        <view class="target-chip target-person {{targetTable ? 'selected' : ''}}" bindtap="chooseTarget" hover-class="tap" role="button">
+          <view class="target-avatar target-table-icon"><van-icon name="balance-o" size="29rpx" /></view><text class="target-name">放到桌上</text>
+        </view>
       </view>
     </view>
   </view>
@@ -44,5 +50,9 @@
       <input class="input" placeholder="例如：第 6 局" placeholder-class="input-placeholder" value="{{remark}}" data-key="remark" bindinput="setField" focus-class="input-focus" aria-label="备注，可选" />
     </view>
   </view>
-  <view class="fixed-bar"><view class="primary-btn {{submitting ? 'disabled-btn' : ''}}" bindtap="saveRecord" hover-class="tap" role="button" aria-disabled="{{submitting}}"><view class="action-content"><van-icon name="success" size="31rpx" /><text>{{submitting ? '正在记入…' : '确认记账'}}</text></view></view></view>
+  <view class="record-confirm" wx:if="{{mode === 'pay'}}">
+    <view class="subtle">本次转筹码</view>
+    <view class="record-confirm-route">我 → {{targetTable ? '桌上' : (selectedTarget.nickname || '请选择收款人')}} · ¥{{amount || '0.00'}}</view>
+  </view>
+  <view class="fixed-bar"><view class="primary-btn {{submitting ? 'disabled-btn' : ''}}" bindtap="saveRecord" hover-class="tap" role="button" aria-disabled="{{submitting}}"><view class="action-content"><van-icon name="success" size="31rpx" /><text>{{submitting ? '正在记入…' : (mode === 'pay' ? '确认转给 ' + (targetTable ? '桌上' : (selectedTarget.nickname || '收款人')) : '确认记账')}}</text></view></view></view>
 </view>

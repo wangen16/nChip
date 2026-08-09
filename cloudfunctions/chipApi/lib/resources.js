@@ -12,7 +12,8 @@ const COLLECTIONS = Object.freeze({
 
 const STORAGE_PATHS = Object.freeze({
   avatars: `${APP_NAMESPACE}/avatars`,
-  feedback: `${APP_NAMESPACE}/feedback`
+  feedback: `${APP_NAMESPACE}/feedback`,
+  roomCodes: `${APP_NAMESPACE}/room-codes`
 });
 
 function collectionName(resourceName) {

@@ -1,7 +1,11 @@
 const config = require("../config");
 
-const PROFILE_KEY = "nchip_cloud_profile_v1";
-const ROOMS_KEY = "nchip_cloud_rooms_v1";
+const CACHE_SCOPE = String(config.cloudEnvId || "default").replace(/[^a-zA-Z0-9_-]/g, "_");
+const PROFILE_KEY = "nchip_cloud_profile_" + CACHE_SCOPE + "_v1";
+const ROOMS_KEY = "nchip_cloud_rooms_" + CACHE_SCOPE + "_v1";
+const PENDING_RECORD_KEY = "nchip_pending_record_" + CACHE_SCOPE + "_v1";
+const PENDING_RECORD_TTL_MS = 24 * 60 * 60 * 1000;
+const LEDGER_RETRY_DELAYS_MS = [0, 400, 1200, 3000];
 
 function formatYuan(amountCents) {
   const amount = Math.round(Number(amountCents || 0));
@@ -13,9 +17,23 @@ function firstCharacter(value) {
   return Array.from(String(value || "玩").trim() || "玩")[0];
 }
 
+function avatarText(value) {
+  return Array.from(String(value || "玩家").trim() || "玩家").slice(0, 2).join("");
+}
+
+const AVATAR_ACCENTS = ["#F6C453", "#7DD3FC", "#C4B5FD", "#FDA4AF", "#86EFAC", "#FDBA74", "#67E8F9", "#F0ABFC"];
+
+function avatarBackground(identity, baseColor) {
+  const source = String(identity || "player");
+  let hash = 0;
+  Array.from(source).forEach((character) => { hash = ((hash * 31) + character.codePointAt(0)) >>> 0; });
+  const accent = AVATAR_ACCENTS[hash % AVATAR_ACCENTS.length];
+  return "linear-gradient(135deg, " + (baseColor || "#2563EB") + " 0%, " + (baseColor || "#2563EB") + " 68%, " + accent + " 68%, " + accent + " 100%)";
+}
+
 function enhanceProfile(value) {
   const profileValue = value || {};
-  return { ...profileValue, avatarText: profileValue.avatarText || firstCharacter(profileValue.nickname) };
+  return { ...profileValue, avatarText: avatarText(profileValue.nickname) };
 }
 
 async function call(type, data) {
@@ -38,6 +56,48 @@ async function call(type, data) {
     wrapped.code = "NETWORK_ERROR";
     throw wrapped;
   }
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function isRetryableLedgerError(error) {
+  return error && ["INTERNAL_ERROR", "NETWORK_ERROR"].includes(error.code);
+}
+
+async function callLedger(type, data) {
+  let lastError;
+  for (let attempt = 0; attempt < LEDGER_RETRY_DELAYS_MS.length; attempt += 1) {
+    if (attempt) await wait(LEDGER_RETRY_DELAYS_MS[attempt]);
+    try {
+      return await call(type, data);
+    } catch (error) {
+      if (!isRetryableLedgerError(error)) throw error;
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+function pendingRecord(roomId) {
+  const value = wx.getStorageSync(PENDING_RECORD_KEY) || null;
+  if (!value || value.roomId !== roomId) return null;
+  if (!Number(value.createdAt) || Date.now() - Number(value.createdAt) > PENDING_RECORD_TTL_MS) {
+    wx.removeStorageSync(PENDING_RECORD_KEY);
+    return null;
+  }
+  return value;
+}
+
+function savePendingRecord(value) {
+  wx.setStorageSync(PENDING_RECORD_KEY, value);
+  return value;
+}
+
+function clearPendingRecord(requestId) {
+  const value = wx.getStorageSync(PENDING_RECORD_KEY) || null;
+  if (!value || !requestId || value.requestId === requestId) wx.removeStorageSync(PENDING_RECORD_KEY);
 }
 
 function profile() {
@@ -107,17 +167,37 @@ async function transferPage(roomId, options) {
   return call("listTransfers", { roomId, ...(options || {}) });
 }
 
+async function roomQrCode(roomId) {
+  let envVersion = "release";
+  try {
+    envVersion = wx.getAccountInfoSync().miniProgram.envVersion || envVersion;
+  } catch (error) {
+    envVersion = "release";
+  }
+  async function load(force) {
+    const result = await call("getRoomQrCode", { roomId, force, envVersion });
+    const urls = await wx.cloud.getTempFileURL({ fileList: [result.fileId] });
+    const file = urls.fileList && urls.fileList[0];
+    return file && file.status === 0 && file.tempFileURL ? { ...result, url: file.tempFileURL } : null;
+  }
+  const cached = await load(false);
+  if (cached) return cached;
+  const regenerated = await load(true);
+  if (!regenerated) throw new Error("房间二维码暂时无法加载");
+  return regenerated;
+}
+
 async function roomSummaries() {
   const rooms = await call("listRooms");
   return cacheRooms(rooms);
 }
 
 function recordPayment(roomId, payload) {
-  return call("recordPayment", { roomId, ...payload });
+  return callLedger("recordPayment", { roomId, ...payload });
 }
 
 function collectTable(roomId, payload) {
-  return call("collectTable", { roomId, ...payload });
+  return callLedger("collectTable", { roomId, ...payload });
 }
 
 function undoRecent(roomId) {
@@ -125,7 +205,7 @@ function undoRecent(roomId) {
 }
 
 function reverseTransfer(roomId, transferId) {
-  return call("reverseTransfer", { roomId, transferId });
+  return callLedger("reverseTransfer", { roomId, transferId });
 }
 
 function closeRoom(roomId) {
@@ -192,17 +272,22 @@ function submitFeedback(payload) {
 
 module.exports = {
   call,
+  callLedger,
   bootstrap,
   profile,
   saveProfile,
   cachedRooms,
   roomState,
+  roomQrCode,
   transferPage,
   roomSummaries,
   createRoom,
   joinRoom,
   recordPayment,
   collectTable,
+  pendingRecord,
+  savePendingRecord,
+  clearPendingRecord,
   undoRecent,
   reverseTransfer,
   closeRoom,
@@ -211,5 +296,7 @@ module.exports = {
   submitFeedback,
   feedbackContext,
   formatYuan,
-  firstCharacter
+  firstCharacter,
+  avatarText,
+  avatarBackground
 };

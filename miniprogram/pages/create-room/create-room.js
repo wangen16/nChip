@@ -8,6 +8,7 @@ Page({
     avatarUrl: "",
     avatarText: "玩",
     avatarColor: "#2F6B4A",
+    avatarBackground: "",
     submitting: false,
     ...theme.pageData()
   },
@@ -19,7 +20,8 @@ Page({
       nickname: user.nickname || "",
       avatarUrl: user.avatarUrl || "",
       avatarText: user.avatarText,
-      avatarColor: user.avatarColor || "#2F6B4A"
+      avatarColor: user.avatarColor || "#2F6B4A",
+      avatarBackground: store.avatarBackground(user.id || user.nickname, user.avatarColor || "#2F6B4A")
     });
   },
   onShow() {
@@ -28,7 +30,13 @@ Page({
   onInput(event) {
     const key = event.currentTarget.dataset.key;
     const value = event.detail.value;
-    this.setData({ [key]: value, ...(key === "nickname" ? { avatarText: store.firstCharacter(value) } : {}) });
+    this.setData({
+      [key]: value,
+      ...(key === "nickname" ? {
+        avatarText: store.avatarText(value),
+        avatarBackground: store.avatarBackground(value, this.data.avatarColor)
+      } : {})
+    });
   },
   onChooseAvatar(event) {
     this.setData({ avatarUrl: event.detail.avatarUrl });

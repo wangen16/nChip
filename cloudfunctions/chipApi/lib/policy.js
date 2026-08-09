@@ -32,6 +32,10 @@ function firstCharacter(nickname) {
   return Array.from(normalizeNickname(nickname) || "玩")[0];
 }
 
+function avatarText(nickname) {
+  return Array.from(normalizeNickname(nickname) || "玩家").slice(0, 2).join("");
+}
+
 module.exports = {
   INACTIVITY_MS,
   AVATAR_COLORS,
@@ -40,5 +44,6 @@ module.exports = {
   avatarColorFor,
   beijingDay,
   isInactive,
-  firstCharacter
+  firstCharacter,
+  avatarText
 };

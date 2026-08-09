@@ -28,6 +28,20 @@
   margin-top: 28rpx;
 }
 
+.room-banner-actions.three-actions {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.room-banner-actions .banner-action {
+  width: 100%;
+  margin: 0;
+  line-height: normal;
+}
+
+.room-banner-actions .banner-action::after {
+  border: 0;
+}
+
 .loading-section-head {
   display: flex;
   align-items: flex-end;
@@ -202,4 +216,70 @@
   .skeleton-pill::after {
     animation: none;
   }
+}
+
+.qr-overlay {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 40rpx;
+  background: rgba(10, 20, 14, 0.58);
+}
+
+.qr-dialog {
+  width: 100%;
+  max-width: 620rpx;
+  box-sizing: border-box;
+  padding: 30rpx;
+  border-radius: 22rpx;
+  background: var(--color-surface-raised);
+  box-shadow: 0 28rpx 80rpx rgba(0, 0, 0, 0.24);
+}
+
+.qr-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.qr-close {
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+}
+
+.room-qr-code {
+  display: block;
+  width: 430rpx;
+  height: 430rpx;
+  margin: 28rpx auto 0;
+  border-radius: 14rpx;
+  background: #fff;
+}
+
+.qr-loading {
+  height: 430rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28rpx;
+  border-radius: 14rpx;
+  color: var(--color-muted);
+  background: var(--color-surface-soft);
+}
+
+.qr-tip {
+  margin-top: 22rpx;
+  color: var(--color-muted);
+  font-size: 24rpx;
+  line-height: 1.6;
+  text-align: center;
 }

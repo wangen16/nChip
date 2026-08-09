@@ -12,7 +12,7 @@
     <view class="profile-editor">
       <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="选择微信头像">
         <image wx:if="{{avatarUrl}}" class="avatar-image" src="{{avatarUrl}}" mode="aspectFill" />
-        <view wx:else class="avatar avatar-fallback" style="background: {{avatarColor}}">{{avatarText}}</view>
+        <view wx:else class="avatar avatar-fallback" style="background: {{avatarBackground || avatarColor}}">{{avatarText}}</view>
         <view class="avatar-edit"><van-icon name="photograph" size="22rpx" /></view>
       </button>
       <view class="subtle">点击头像可使用微信头像</view>

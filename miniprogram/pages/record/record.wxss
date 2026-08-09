@@ -1,1 +1,52 @@
 /* pages/record/record.wxss */
+.target-person {
+  min-width: 190rpx;
+  max-width: 100%;
+  justify-content: flex-start;
+  gap: 14rpx;
+  padding: 12rpx 18rpx;
+}
+
+.target-avatar {
+  width: 56rpx;
+  height: 56rpx;
+  flex: 0 0 56rpx;
+  border-radius: 50%;
+}
+
+.target-avatar-fallback,
+.target-table-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5f8f6;
+  font-size: 20rpx;
+  font-weight: 750;
+}
+
+.target-table-icon {
+  color: var(--color-primary);
+  background: var(--color-surface-raised);
+}
+
+.target-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.record-confirm {
+  margin: 20rpx 4rpx 0;
+  padding: 22rpx 24rpx;
+  border: 1rpx solid var(--color-line-strong);
+  border-radius: 14rpx;
+  background: var(--color-surface-soft);
+}
+
+.record-confirm-route {
+  margin-top: 4rpx;
+  color: var(--color-ink);
+  font-size: 28rpx;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

@@ -8,9 +8,10 @@
         <view class="nav-title">{{room.name}}</view>
         <view class="room-code" bindtap="copyCode" hover-class="tap" role="button"><view class="action-content"><text>房码 {{room.roomCode}}</text><van-icon name="description-o" size="25rpx" /></view></view>
       </view>
-      <button class="share-button" open-type="share" hover-class="button-hover"><view class="action-content"><van-icon name="share-o" size="27rpx" /><text>分享</text></view></button>
+      <button class="share-button" bindtap="showQrCode" hover-class="button-hover"><view class="action-content"><van-icon name="qr" size="27rpx" /><text>分享码</text></view></button>
     </view>
-    <view class="room-banner-actions">
+    <view class="room-banner-actions {{room.status === 'active' ? 'three-actions' : ''}}">
+      <button wx:if="{{room.status === 'active'}}" class="banner-action" bindtap="showQrCode" hover-class="tap"><view class="action-content"><van-icon name="qr" size="28rpx" /><text>房间码</text></view></button>
       <view class="banner-action" bindtap="goLedger" hover-class="tap" role="button"><view class="action-content"><van-icon name="records-o" size="28rpx" /><text>全部流水</text></view></view>
       <view class="banner-action" bindtap="goSettlement" hover-class="tap" role="button"><view class="action-content"><van-icon name="balance-list-o" size="28rpx" /><text>去结算</text></view></view>
     </view>
@@ -27,7 +28,7 @@
     <view wx:for="{{members}}" wx:key="id" class="member-line">
       <view class="member-meta">
         <image wx:if="{{item.avatarUrl}}" class="avatar avatar-image" src="{{item.avatarUrl}}" mode="aspectFill" />
-        <view wx:else class="avatar avatar-fallback" style="background: {{item.avatarColor}}">{{item.avatarText}}</view>
+        <view wx:else class="avatar avatar-fallback" style="background: {{item.avatarBackground}}">{{item.avatarText}}</view>
         <view>
           <view class="member-name">{{item.nickname}}</view>
           <view class="subtle">{{item.id === room.ownerMemberId ? '创建者' : '成员'}}</view>
@@ -114,6 +115,18 @@
         </view>
         <view class="skeleton-line skeleton-amount"></view>
       </view>
+    </view>
+  </view>
+
+  <view wx:if="{{qrVisible}}" class="qr-overlay" bindtap="hideQrCode" role="button" aria-label="关闭房间二维码">
+    <view class="qr-dialog" catchtap="keepQrOpen" role="dialog" aria-label="房间二维码">
+      <view class="qr-dialog-head">
+        <view><view class="card-title">扫码加入房间</view><view class="subtle">房码 {{room.roomCode}}</view></view>
+        <view class="qr-close" bindtap="hideQrCode" role="button" aria-label="关闭"><van-icon name="cross" size="32rpx" /></view>
+      </view>
+      <view wx:if="{{qrLoading}}" class="qr-loading">正在生成房间二维码…</view>
+      <image wx:elif="{{qrCodeUrl}}" class="room-qr-code" src="{{qrCodeUrl}}" mode="aspectFit" show-menu-by-longpress="{{true}}" bindtap="previewQrCode" />
+      <view class="qr-tip">让朋友用微信扫一扫；长按二维码可发送或保存。</view>
     </view>
   </view>
 </view>
